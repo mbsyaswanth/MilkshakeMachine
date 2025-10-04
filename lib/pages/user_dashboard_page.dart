@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:swiss_milkshakes/models/blend_profile/blend_profile_model.dart';
+import 'package:swiss_milkshakes/models/blending_state/blending_state_model.dart';
 import 'package:swiss_milkshakes/state/blend_profile_state/blend_profile_provider.dart';
+import 'package:swiss_milkshakes/state/blending_control_notifier/blending_control_notifier.dart';
 import 'package:swiss_milkshakes/widgets/american_captain_button.dart';
 
 class UserDashboardPage extends ConsumerWidget {
@@ -14,8 +16,10 @@ class UserDashboardPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profiles = ref.watch(blendProfileProvider);
 
+    final blendingState = ref.watch(blendingControlProvider);
+
     void onSelectProfile(BlendProfile profile) {
-      // context.go('/profiles/$profileId');
+      _handleProfileClick(ref, profile);
     }
 
     return Scaffold(
@@ -50,7 +54,7 @@ class UserDashboardPage extends ConsumerWidget {
                   ),
                   SizedBox(
                     width: 150,
-                    height: 400,
+                    height: 250,
                     child: ListView.builder(
                       itemCount: profiles.length,
                       itemBuilder: (context, index) {
@@ -65,6 +69,7 @@ class UserDashboardPage extends ConsumerWidget {
                       },
                     ),
                   ),
+                  _buildStatusDisplay(blendingState),
                 ],
               ),
             ),
@@ -75,10 +80,70 @@ class UserDashboardPage extends ConsumerWidget {
             child: IconButton(
               icon: Icon(Icons.edit, color: Colors.white, size: 28),
               onPressed: () {
-                context.go('/profiles');
+                context.push('/profiles');
               },
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  // --- Click Handler Function ---
+  void _handleProfileClick(WidgetRef ref, BlendProfile profile) {
+    // 1. Get the BlendingControlNotifier instance
+    final controller = ref.read(blendingControlProvider.notifier);
+
+    // 2. Execute the sequence
+    // This calls the method that handles connect, map, send data, send start command, and monitor.
+    controller.executeBlendSequence(profile);
+
+    // Optional: Show a temporary visual indicator (e.g., a toast or snackbar)
+    // ScaffoldMessenger.of(ref.context).showSnackBar(...);
+  }
+
+  // --- Status Display Widget ---
+  Widget _buildStatusDisplay(BlendingState state) {
+    String statusText = '';
+    Color statusColor = Colors.grey;
+
+    switch (state.machineState) {
+      case 0:
+        statusText = 'IDLE - Ready to Blend';
+        statusColor = Colors.green;
+        break;
+      case 1:
+        statusText =
+            'RUNNING: ${state.activeProfileName} (Step ${state.currentStep})';
+        statusColor = Colors.blue;
+        break;
+      case 2:
+        statusText = 'FAULT: ${state.lastError}';
+        statusColor = Colors.red;
+        break;
+      case 3:
+        statusText = 'COMPLETED!';
+        statusColor = Colors.teal;
+        break;
+      default:
+        statusText = 'Initializing...';
+        statusColor = Colors.orange;
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      color: statusColor.withOpacity(0.1),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              statusText,
+              style: TextStyle(fontWeight: FontWeight.bold, color: statusColor),
+              overflow: TextOverflow.visible,
+            ),
+          ),
+          Text('PIC Connected: ${state.isConnected ? 'YES' : 'NO'}'),
         ],
       ),
     );
