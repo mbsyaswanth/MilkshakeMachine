@@ -1,5 +1,6 @@
 // File: usb_serial_service.dart
 
+import 'dart:async';
 import 'dart:typed_data';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:usb_serial/usb_serial.dart';
@@ -11,6 +12,14 @@ const int baudRate = 9600;
 class UsbSerialService {
   UsbPort? _port;
   bool isConnected = false;
+
+  // 1. StreamController to broadcast raw commands for debugging
+  final StreamController<Uint8List> _debugCommandStreamController =
+      StreamController<Uint8List>.broadcast();
+
+  // Public stream getter for the UI to listen to
+  Stream<Uint8List> get debugCommandStream =>
+      _debugCommandStreamController.stream;
 
   Future<void> connect() async {
     List<UsbDevice> devices = await UsbSerial.listDevices();
@@ -27,6 +36,9 @@ class UsbSerialService {
   /// Sends a complete Modbus RTU command packet.
   Future<Uint8List?> sendCommand(Uint8List command) async {
     if (!isConnected) throw Exception('Serial port is not connected.');
+
+    // DEBUGGING STEP: Add the command to the stream before sending
+    _debugCommandStreamController.add(command);
 
     await _port!.write(command);
 

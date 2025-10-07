@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:swiss_milkshakes/models/blend_profile/blend_profile_model.dart';
 import 'package:swiss_milkshakes/models/blending_state/blending_state_model.dart';
 import 'package:swiss_milkshakes/services/modbus/modbus_rtu_framer.dart';
+import 'package:swiss_milkshakes/services/modbus/profile_to_modbus_mapper.dart';
 import 'package:swiss_milkshakes/services/usb_serial/usb_serial_service.dart';
 
 part 'blending_control_notifier.g.dart';
@@ -15,6 +16,10 @@ class BlendingControlNotifier extends _$BlendingControlNotifier {
   late final ModbusRtuFramer _framer;
   late final UsbSerialService _serialService;
   Timer? _monitorTimer;
+
+  final _globalTimesStartAddr = 40002; // 3 registers
+  final _stepCountAddr = 40010; // 1 register
+  final _sequenceDataStartAddr = 40011; // 72 registers (9 steps x 8 regs each)
 
   @override
   BlendingState build() {
@@ -103,6 +108,59 @@ class BlendingControlNotifier extends _$BlendingControlNotifier {
     // Logic to build and send FC 16 commands for 40002 (times) and 40010 (count)
     // ... (Use profile_to_modbus_mapper.dart and usb_serial_service.dart here)
     // This is the implementation of steps 1, 2, and 3 from the previous response.
+    // Use a local mapper instance if it's not a dependency of the Notifier
+    final mapper = ModbusMapper();
+
+    // --- Transaction 1: Global Time Parameters (3 registers) ---
+    final List<int> globalTimes = [
+      profile.heaterTime,
+      profile.washingTime,
+      profile.fillingTime,
+    ];
+
+    // Build FC 16 command to write 3 registers starting at 40002
+    final globalTimesCommand = _framer.buildWriteRegistersCommand(
+      _globalTimesStartAddr,
+      globalTimes,
+    );
+
+    // Send command and check for PIC response
+    await _serialService.sendCommand(globalTimesCommand);
+    print('Modbus Tx: Global Times sent to $_globalTimesStartAddr.');
+
+    // --- Transaction 2: Step Count (1 register) ---
+    final stepCountCommand = _framer.buildWriteRegistersCommand(
+      _stepCountAddr,
+      [profile.steps.length],
+    );
+
+    await _serialService.sendCommand(stepCountCommand);
+    print('Modbus Tx: Step Count sent to $_stepCountAddr.');
+
+    // --- Transaction 3: Full Sequence Data (9 steps * 8 regs = 72 registers) ---
+    // The mapper is responsible for flattening the complex BlendStep list.
+    final List<int> sequenceData = mapper.mapStepsToRegisters(profile);
+
+    if (sequenceData.length != 72) {
+      throw Exception(
+        'Mapper error: Expected 72 registers for steps, got ${sequenceData.length}.',
+      );
+    }
+
+    // Build FC 16 command to write 72 registers starting at 40011
+    final sequenceDataCommand = _framer.buildWriteRegistersCommand(
+      _sequenceDataStartAddr,
+      sequenceData,
+    );
+
+    await _serialService.sendCommand(sequenceDataCommand);
+    print(
+      'Modbus Tx: ${sequenceData.length} sequence registers sent to $_sequenceDataStartAddr.',
+    );
+
+    // NOTE: The final step (sending the Coil ON command) is handled
+    // separately in executeBlendSequence to ensure the PIC only starts
+    // AFTER all data has been written successfully.
   }
 
   // --- Private Monitoring Logic ---

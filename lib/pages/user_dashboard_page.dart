@@ -6,6 +6,7 @@ import 'package:swiss_milkshakes/models/blending_state/blending_state_model.dart
 import 'package:swiss_milkshakes/state/blend_profile_state/blend_profile_provider.dart';
 import 'package:swiss_milkshakes/state/blending_control_notifier/blending_control_notifier.dart';
 import 'package:swiss_milkshakes/widgets/american_captain_button.dart';
+import 'package:swiss_milkshakes/widgets/debug_console_widget.dart';
 
 class UserDashboardPage extends ConsumerWidget {
   const UserDashboardPage({super.key, required this.title});
@@ -70,6 +71,11 @@ class UserDashboardPage extends ConsumerWidget {
                     ),
                   ),
                   _buildStatusDisplay(blendingState),
+                  SizedBox(
+                    height:
+                        120, // Adjust this height as needed for your screen size
+                    child: const DebugConsoleWidget(),
+                  ),
                 ],
               ),
             ),
