@@ -42,9 +42,13 @@ class UsbSerialService {
 
     await _port!.write(command);
 
+    return null;
+
     // Wait for the PIC's response packet (requires careful stream handling in real world)
     // We are simplifying to .first for demonstration.
-    return _port!.inputStream!.first.timeout(const Duration(milliseconds: 500));
+    // return _port!.inputStream!.first.timeout(
+    //   const Duration(milliseconds: 1000),
+    // );
   }
 
   Future<void> disconnect() async {

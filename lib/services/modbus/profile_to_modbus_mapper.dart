@@ -7,11 +7,14 @@ class ModbusMapper {
 
     // The PIC expects the registers in a contiguous, specific order:
     // Global parameters (if not sent separately)
-    registerValues.add(profile.heaterTime);
-    registerValues.add(profile.washingTime);
-    registerValues.add(profile.fillingTime);
+    // registerValues.add(profile.heaterTime);
+    // registerValues.add(profile.washingTime);
+    // registerValues.add(profile.fillingTime);
     // Note: Step Count is often sent separately or implicitly. We'll send it
     // in the main sequence command.
+
+    //sort steps by step number
+    profile.steps.sort((a, b) => a.stepNumber.compareTo(b.stepNumber));
 
     // Sequence Steps
     for (var step in profile.steps) {
