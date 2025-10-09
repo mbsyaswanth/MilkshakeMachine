@@ -24,73 +24,81 @@ class UserDashboardPage extends ConsumerWidget {
     }
 
     return Scaffold(
-      body: Stack(
-        children: [
-          Container(
-            decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage("assets/images/Frosty2.jpg"),
-                fit: BoxFit.cover,
-                opacity: 0.9,
-                alignment: Alignment.centerLeft,
+      body: SingleChildScrollView(
+        child: Stack(
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: MediaQuery.of(context).size.height,
               ),
-            ),
-            child: Center(
-              child: Column(
-                // mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Container(
-                    margin: const EdgeInsets.only(top: 90, bottom: 130),
-                    child: Image.asset('assets/images/Swiss.png', width: 230),
+              child: Container(
+                decoration: const BoxDecoration(
+                  image: DecorationImage(
+                    image: AssetImage("assets/images/Frosty2.jpg"),
+                    fit: BoxFit.cover,
+                    opacity: 0.9,
+                    alignment: Alignment.centerLeft,
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 20),
-                    child: Text(
-                      "Please select your blend",
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
+                ),
+                child: Center(
+                  child: Column(
+                    // mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Container(
+                        margin: const EdgeInsets.only(top: 60, bottom: 100),
+                        child: Image.asset(
+                          'assets/images/Swiss.png',
+                          width: 230,
+                        ),
                       ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 150,
-                    height: 250,
-                    child: ListView.builder(
-                      itemCount: profiles.length,
-                      itemBuilder: (context, index) {
-                        final profile = profiles[index];
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 40),
-                          child: AmericanCaptainButton(
-                            text: profile.name.toUpperCase(),
-                            onPressed: () => onSelectProfile(profile),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 20),
+                        child: Text(
+                          "Please select your blend",
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
                           ),
-                        );
-                      },
-                    ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 150,
+                        height: 250,
+                        child: Scrollbar(
+                          child: ListView.builder(
+                            itemCount: profiles.length,
+                            itemBuilder: (context, index) {
+                              final profile = profiles[index];
+                              return Container(
+                                margin: const EdgeInsets.only(bottom: 30),
+                                child: AmericanCaptainButton(
+                                  text: profile.name.toUpperCase(),
+                                  onPressed: () => onSelectProfile(profile),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                      _buildStatusDisplay(blendingState),
+                      DebugConsoleWidget(height: 90),
+                    ],
                   ),
-                  _buildStatusDisplay(blendingState),
-                  SizedBox(
-                    height:
-                        120, // Adjust this height as needed for your screen size
-                    child: const DebugConsoleWidget(),
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
-          Positioned(
-            top: 40,
-            right: 20,
-            child: IconButton(
-              icon: Icon(Icons.edit, color: Colors.white, size: 28),
-              onPressed: () {
-                context.push('/profiles');
-              },
+            Positioned(
+              top: 40,
+              right: 20,
+              child: IconButton(
+                icon: Icon(Icons.edit, color: Colors.white, size: 28),
+                onPressed: () {
+                  context.push('/profiles');
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -105,7 +113,9 @@ class UserDashboardPage extends ConsumerWidget {
     controller.executeBlendSequence(profile);
 
     // Optional: Show a temporary visual indicator (e.g., a toast or snackbar)
-    // ScaffoldMessenger.of(ref.context).showSnackBar(...);
+    ScaffoldMessenger.of(
+      ref.context,
+    ).showSnackBar(SnackBar(content: Text('Starting ${profile.name}...')));
   }
 
   // --- Status Display Widget ---
