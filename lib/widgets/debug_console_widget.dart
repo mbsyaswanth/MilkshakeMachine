@@ -78,20 +78,17 @@ class _DebugConsoleWidgetState extends ConsumerState<DebugConsoleWidget> {
               child: ListView(
                 controller: _controller,
                 children: [
-                  ..._logQueue
-                      .map(
-                        (logEntry) => Text(
-                          logEntry,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontFamily: 'monospace',
-                            fontSize: 12,
-                          ),
-                          maxLines: 3,
-                          overflow: TextOverflow.visible,
-                        ),
-                      )
-                      ,
+                  ..._logQueue.map(
+                    (logEntry) => SelectableText(
+                      logEntry,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                      ),
+                      maxLines: 3,
+                    ),
+                  ),
                 ],
               ),
             ),
