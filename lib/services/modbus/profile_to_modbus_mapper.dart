@@ -13,11 +13,14 @@ class ModbusMapper {
     // Note: Step Count is often sent separately or implicitly. We'll send it
     // in the main sequence command.
 
-    //sort steps by step number
-    profile.steps.sort((a, b) => a.stepNumber.compareTo(b.stepNumber));
+    //sort steps by step number. profile.steps is not modifiable, so we create a copy
+    final List<BlendStep> profileSteps = List.from(profile.steps);
+    profileSteps.sort((a, b) => a.stepNumber.compareTo(b.stepNumber));
+
+    // profile.steps.sort((a, b) => a.stepNumber.compareTo(b.stepNumber));
 
     // Sequence Steps
-    for (var step in profile.steps) {
+    for (var step in profileSteps) {
       registerValues.add(step.stepNumber);
       registerValues.add(step.blendingMotorSpeed);
       registerValues.add(step.setPosition);
