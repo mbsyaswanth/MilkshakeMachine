@@ -1,1 +1,2 @@
 dart run build_runner watch --delete-conflicting-outputs
+flutter build apk --target-platform android-arm,android-arm64,android-x64 - for release apk

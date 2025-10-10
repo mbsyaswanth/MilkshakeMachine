@@ -79,7 +79,7 @@ class _DebugConsoleWidgetState extends ConsumerState<DebugConsoleWidget> {
                 controller: _controller,
                 children: [
                   ..._logQueue.map(
-                    (logEntry) => SelectableText(
+                    (logEntry) => Text(
                       logEntry,
                       style: const TextStyle(
                         color: Colors.white,
@@ -87,6 +87,7 @@ class _DebugConsoleWidgetState extends ConsumerState<DebugConsoleWidget> {
                         fontSize: 12,
                       ),
                       maxLines: 3,
+                      overflow: TextOverflow.visible,
                     ),
                   ),
                 ],
